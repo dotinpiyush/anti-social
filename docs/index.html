@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FocusFence — anti-social</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6;margin:32px;color:#111}
+    header{max-width:800px;margin:0 auto}
+    h1{margin-bottom:0}
+    p.lead{color:#444}
+    .card{background:#fff;border-radius:8px;box-shadow:0 6px 18px rgba(15,23,42,0.06);padding:20px;margin-top:18px}
+    a.button{display:inline-block;padding:10px 14px;border-radius:6px;background:#0366d6;color:#fff;text-decoration:none}
+    footer{margin-top:32px;color:#666;font-size:90%}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FocusFence — anti-social</h1>
+    <p class="lead">Android demo app to reduce reel-scrolling and increase focus. Monitors foreground apps and notifies when a target app (Instagram by default) is opened.</p>
+
+    <div class="card">
+      <h2>What this repo contains</h2>
+      <ul>
+        <li>Android Kotlin scaffold (MainActivity, MonitorService)</li>
+        <li>UsageStats-based foreground-app detection and notifications</li>
+        <li>README with run instructions</li>
+      </ul>
+      <p>
+        Quick actions:
+        <a class="button" href="https://github.com/dotinpiyush/anti-social">View on GitHub</a>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Run locally</h2>
+      <ol>
+        <li>Open this folder in Android Studio (Arctic Fox or later).</li>
+        <li>Let Gradle sync and build.</li>
+        <li>Install on a physical Android device (Usage access works best on real devices).</li>
+        <li>From the app: grant Usage Access, optionally grant Overlay permission, then Start Monitoring.</li>
+      </ol>
+      <p>When the target app (default <code>com.instagram.android</code>) comes to foreground you'll receive a notification.</p>
+    </div>
+
+    <footer>
+      Commit: <a href="https://github.com/dotinpiyush/anti-social/commit/4bf6765bdedde51115be8ec865d88f0079c68089">4bf6765</a>
+      — Pages URL (may take a minute to deploy): <a href="https://dotinpiyush.github.io/anti-social/">https://dotinpiyush.github.io/anti-social/</a>
+      <p>If the Pages site does not appear, enable GitHub Pages in the repository Settings and select "Deploy from a branch" -> "main" -> "/docs" folder.</p>
+    </footer>
+  </header>
+</body>
+</html>
