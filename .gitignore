@@ -1,0 +1,18 @@
+/**
+ * Basic gitignore for Android projects
+ */
+
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+/*.iml
+
+# Gradle Wrapper
+/gradle/wrapper/gradle-wrapper.jar
