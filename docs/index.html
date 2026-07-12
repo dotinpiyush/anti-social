@@ -1,53 +1,153 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>FocusFence — anti-social</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Random Joke Generator — Official Joke API</title>
   <style>
-    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6;margin:32px;color:#111}
-    header{max-width:800px;margin:0 auto}
-    h1{margin-bottom:0}
-    p.lead{color:#444}
-    .card{background:#fff;border-radius:8px;box-shadow:0 6px 18px rgba(15,23,42,0.06);padding:20px;margin-top:18px}
-    a.button{display:inline-block;padding:10px 14px;border-radius:6px;background:#0366d6;color:#fff;text-decoration:none}
-    footer{margin-top:32px;color:#666;font-size:90%}
+    :root{--bg:#f5f7fb;--card:#fff;--muted:#6b7280;--accent:#0b66d1}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    body{display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px}
+    .card{background:var(--card);width:100%;max-width:760px;border-radius:12px;padding:20px;box-shadow:0 8px 30px rgba(10,20,40,0.06)}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    button{background:var(--accent);color:#fff;border:0;padding:9px 12px;border-radius:8px;cursor:pointer}
+    button.secondary{background:#eef6ff;color:var(--accent);border:1px solid rgba(11,102,209,0.12)}
+    .joke{margin-top:18px;min-height:72px;font-size:18px}
+    .setup{font-weight:700;margin-bottom:8px}
+    .delivery{color:#111}
+    .list-item{margin-bottom:12px;padding-bottom:8px;border-bottom:1px dashed #eee}
+    .small{font-size:13px;color:var(--muted)}
+    .error{color:#b00020}
+    .spinner{display:inline-block;width:18px;height:18px;border:3px solid #ddd;border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite;vertical-align:middle}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .meta{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
   </style>
 </head>
 <body>
-  <header>
-    <h1>FocusFence — anti-social</h1>
-    <p class="lead">Android demo app to reduce reel-scrolling and increase focus. Monitors foreground apps and notifies when a target app (Instagram by default) is opened.</p>
+  <main class="card" role="main" aria-labelledby="title">
+    <h1 id="title">Random Joke Generator</h1>
+    <p class="lead">Uses the Official Joke API — simple setup/punchline jokes. Click “New joke” for one or “Get 10” for several.</p>
 
-    <div class="card">
-      <h2>What this repo contains</h2>
-      <ul>
-        <li>Android Kotlin scaffold (MainActivity, MonitorService)</li>
-        <li>UsageStats-based foreground-app detection and notifications</li>
-        <li>README with run instructions</li>
-      </ul>
-      <p>
-        Quick actions:
-        <a class="button" href="https://github.com/dotinpiyush/anti-social">View on GitHub</a>
-      </p>
+    <div class="controls">
+      <button id="newJokeBtn">New joke</button>
+      <button id="tenJokesBtn" class="secondary">Get 10</button>
+      <button id="copyBtn" class="secondary">Copy</button>
+      <button id="tweetBtn" class="secondary">Tweet</button>
     </div>
 
-    <div class="card">
-      <h2>Run locally</h2>
-      <ol>
-        <li>Open this folder in Android Studio (Arctic Fox or later).</li>
-        <li>Let Gradle sync and build.</li>
-        <li>Install on a physical Android device (Usage access works best on real devices).</li>
-        <li>From the app: grant Usage Access, optionally grant Overlay permission, then Start Monitoring.</li>
-      </ol>
-      <p>When the target app (default <code>com.instagram.android</code>) comes to foreground you'll receive a notification.</p>
+    <div id="joke" class="joke" aria-live="polite">
+      <span class="small">Click "New joke" to start.</span>
     </div>
 
-    <footer>
-      Commit: <a href="https://github.com/dotinpiyush/anti-social/commit/4bf6765bdedde51115be8ec865d88f0079c68089">4bf6765</a>
-      — Pages URL (may take a minute to deploy): <a href="https://dotinpiyush.github.io/anti-social/">https://dotinpiyush.github.io/anti-social/</a>
-      <p>If the Pages site does not appear, enable GitHub Pages in the repository Settings and select "Deploy from a branch" -> "main" -> "/docs" folder.</p>
-    </footer>
-  </header>
+    <div class="meta">
+      <div class="small">Powered by <a href="https://official-joke-api.appspot.com" target="_blank" rel="noopener">Official Joke API</a></div>
+      <div id="error" class="small error" role="status" aria-live="assertive"></div>
+    </div>
+  </main>
+
+  <script>
+    const newJokeBtn = document.getElementById('newJokeBtn');
+    const tenJokesBtn = document.getElementById('tenJokesBtn');
+    const jokeEl = document.getElementById('joke');
+    const copyBtn = document.getElementById('copyBtn');
+    const tweetBtn = document.getElementById('tweetBtn');
+    const errorEl = document.getElementById('error');
+
+    const API_RANDOM = 'https://official-joke-api.appspot.com/random_joke';
+    const API_TEN = 'https://official-joke-api.appspot.com/random_ten';
+
+    function setLoading() {
+      errorEl.textContent = '';
+      jokeEl.innerHTML = '<span class="spinner" aria-hidden="true"></span> Loading...';
+    }
+
+    function showError(msg) {
+      jokeEl.innerHTML = '';
+      errorEl.textContent = msg;
+    }
+
+    async function fetchJson(url) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (!res.ok) throw new Error('Network response not ok: ' + res.status);
+        return await res.json();
+      } catch (e) {
+        clearTimeout(timeout);
+        throw e;
+      }
+    }
+
+    function escapeHtml(s = '') {
+      return s.replace(/[&<>"']/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function displaySingle(j) {
+      errorEl.textContent = '';
+      jokeEl.innerHTML = `\n        <div class="setup">${escapeHtml(j.setup)}</div>\n        <div class="delivery">${escapeHtml(j.punchline)}</div>\n      `;
+      jokeEl.dataset.text = `${j.setup}\n${j.punchline}`;
+    }
+
+    function displayList(arr) {
+      errorEl.textContent = '';
+      jokeEl.innerHTML = arr.map(j => `\n        <div class="list-item">\n          <div class="setup">${escapeHtml(j.setup)}</div>\n          <div class="delivery">${escapeHtml(j.punchline)}</div>\n        </div>\n      `).join('');
+      jokeEl.dataset.text = arr.map(j => `${j.setup} — ${j.punchline}`).join('\n\n');
+    }
+
+    async function getSingle() {
+      setLoading();
+      try {
+        const data = await fetchJson(API_RANDOM);
+        displaySingle(data);
+      } catch (e) {
+        if (e.name === 'AbortError') showError('Request timed out. Try again.');
+        else showError('Could not load a joke. Check your connection.');
+        console.error(e);
+      }
+    }
+
+    async function getTen() {
+      setLoading();
+      try {
+        const data = await fetchJson(API_TEN);
+        if (!Array.isArray(data)) throw new Error('Unexpected response format');
+        displayList(data);
+      } catch (e) {
+        if (e.name === 'AbortError') showError('Request timed out. Try again.');
+        else showError('Could not load jokes. Check your connection.');
+        console.error(e);
+      }
+    }
+
+    newJokeBtn.addEventListener('click', getSingle);
+    tenJokesBtn.addEventListener('click', getTen);
+
+    copyBtn.addEventListener('click', async () => {
+      const text = (jokeEl.dataset.text || '').trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+      } catch {
+        copyBtn.textContent = 'Copy failed';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+      }
+    });
+
+    tweetBtn.addEventListener('click', () => {
+      const text = (jokeEl.dataset.text || '').trim();
+      if (!text) return;
+      const tweet = encodeURIComponent(text.length > 250 ? text.slice(0, 247) + '…' : text);
+      window.open(`https://twitter.com/intent/tweet?text=${tweet}`, '_blank', 'noopener');
+    });
+
+    // initial load
+    getSingle();
+  </script>
 </body>
 </html>
